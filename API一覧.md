@@ -1,25 +1,20 @@
 # 用語
 
 - コンテンツ: 懐かしいもののこと。
+- ロール: 権限ごとに振り分けられたユーザーのグループ
+  - Guest, User, Admin
 
 # API
 
-## サインアップAPI
+## サインアップAPI (未実装)
 
-`POST /signup`
+path: `POST /signup`
 ※AWS Cognitoとの連携のときに作ります。
 
 ## ログインAPI (スタブ実装)
-`POST /signin`
 
-スタブで利用するデータ
-
-|アカウント|email|password|
-|-|-|-|
-|ユーザー1|user1@example.com|pass|
-|ユーザー2|user2@example.com|pass|
-|管理者|admin@example.com|pass|
-
+- path: `POST /signin`
+- role: guest
 
 リクエスト例
 ```json
@@ -36,9 +31,20 @@
 }
 ```
 
+### 備考
+
+スタブで利用するデータ
+
+|アカウント|email|password|
+|-|-|-|
+|ユーザー1|user1@example.com|pass|
+|ユーザー2|user2@example.com|pass|
+|管理者|admin@example.com|pass|
+
 ## ログアウトAPI (スタブ実装)
 
-`POST /signout`
+- path: `POST /signout`
+- role: user, admin
 
 リクエスト例
 
@@ -55,24 +61,48 @@ Authorization: Bearer ABCDEF1234567890
 {}
 ```
 
-## 承認要求一覧API （スタブ実装）
+## リクエストコンテンツ取得API
 
-`GET /request`
+コンテンツリクエストの一覧を取得する。
 
-権限があったら ステータスコード 200
+- path: `GET /request`
+- role: admin
 
-権限がなかったら ステータスコード 403
+リクエスト例
 
-を返すだけです。
+```json
+{}
+```
+
+レスポンス例
+
+```json
+{
+  "contents": [
+    {
+      "id": 1,
+      "name": "懐かしいお菓子",
+      "description": "もう今は駄菓子屋に売ってないお菓子です。",
+      "imageUrl": "https://2.bp.blogspot.com/-a0bsl5IPfEs/VMoLItjwfoI/AAAAAAAArOk/gr1g14dobz4/s800/animal_fukurou.png",
+      "score": 0
+    },
+    {
+      "id": 2,
+      "name": "懐かしい公園",
+      "description": "あのとききれいだった遊具もこんなにさびちゃって",
+      "imageUrl": "https://2.bp.blogspot.com/-t8-webWBL94/UZB7jgDTpVI/AAAAAAAASFk/qkmgqebrJnw/s800/tatemono_kouen.png",
+      "score": 0
+    }
+  ]
+}
+```
 
 ## コンテンツ取得API
 
-`GET /content`
-
 コンテンツの一覧を取得する。
 
-ロール
-- guest
+- path: `GET /content`
+- role: guest, user, admin
 
 リクエスト例
 
@@ -103,12 +133,10 @@ Authorization: Bearer ABCDEF1234567890
 
 ## コンテンツ投稿API
 
-`POST /content`
-
 コンテンツを投稿する
 
-ロール
-- user
+- path: `POST /content`
+- role: user, admin
 
 リクエスト例
 
@@ -134,15 +162,13 @@ Authorization: Bearer ABCDEF1234567890
 
 ## コンテンツ評価送信API
 
-`POST /score`
-
 評価をつける
+
+-path: `POST /score`
+-role: user
 
 ※今はuserIdは存在しないので0などを入れておけば良い。
 contentIdはContentに紐付いたIDのこと。
-
-ロール
-- user
 
 リクエスト例
 ```json
@@ -157,41 +183,5 @@ contentIdはContentに紐付いたIDのこと。
 {
   "contentId": 2,
   "total": 13
-}
-```
-
-## リクエストコンテンツ取得API
-
-コンテンツリクエストの一覧を取得する。
-
-ロール
-- admin
-
-リクエスト例
-
-```json
-{}
-```
-
-レスポンス例
-
-```json
-{
-  "contents": [
-    {
-      "id": 1,
-      "name": "懐かしいお菓子",
-      "description": "もう今は駄菓子屋に売ってないお菓子です。",
-      "imageUrl": "https://2.bp.blogspot.com/-a0bsl5IPfEs/VMoLItjwfoI/AAAAAAAArOk/gr1g14dobz4/s800/animal_fukurou.png",
-      "score": 3
-    },
-    {
-      "id": 2,
-      "name": "懐かしい公園",
-      "description": "あのとききれいだった遊具もこんなにさびちゃって",
-      "imageUrl": "https://2.bp.blogspot.com/-t8-webWBL94/UZB7jgDTpVI/AAAAAAAASFk/qkmgqebrJnw/s800/tatemono_kouen.png",
-      "score": 10
-    }
-  ]
 }
 ```
