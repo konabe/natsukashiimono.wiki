@@ -12,6 +12,7 @@ classDiagram
   User "1" -- "n" Content
   User "1" -- "1" Vote
   Vote "1" -- "1" Content
+  User "1" -- "1" Role
   class Content {
     <<Entity>>
     name
@@ -22,9 +23,11 @@ classDiagram
     <<Entity>>
   }
   class Vote {
-    <<Entity>>
+    <<Value>>
   }
-
+  class Role {
+    <<Value>>
+  }
 ```
 
 # 技術的情報
